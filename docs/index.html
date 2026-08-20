@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLAY — design tokens, live</title>
+<link rel="stylesheet" href="./clay.css">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: var(--font-ui);
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    padding: var(--space-40) var(--space-24);
+    max-width: 880px; margin: 0 auto;
+    transition: background .25s, color .25s;
+  }
+  h1 { font-family: var(--font-display); font-weight: 200; font-size: var(--font-size-48); line-height: var(--line-height-48); }
+  .sub { color: var(--text-secondary); font-size: var(--font-size-16); line-height: var(--line-height-16); margin-top: var(--space-8); }
+  section { margin-top: var(--space-48); }
+  h2 { font-size: var(--font-size-14); line-height: var(--line-height-14); text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin-bottom: var(--space-16); }
+  .switcher { position: sticky; top: var(--space-16); display: flex; gap: var(--space-8); margin-top: var(--space-24); }
+  .chip {
+    font: 500 var(--font-size-14)/1 var(--font-ui);
+    padding: var(--space-8) var(--space-16);
+    border-radius: var(--radius-full);
+    border: 1px solid var(--border-input);
+    background: var(--bg-surface-default); color: var(--text-primary);
+    cursor: pointer;
+  }
+  .chip[aria-pressed="true"] { background: var(--bg-action-primary-default); color: var(--text-on-action); border-color: transparent; }
+  .chip:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-12); align-items: center; }
+  .sw { width: 72px; }
+  .sw i { display: block; height: 44px; border-radius: var(--radius-sm); border: 1px solid var(--border-default); }
+  .sw span { display: block; font-size: var(--font-size-11); line-height: var(--line-height-11); color: var(--text-muted); margin-top: var(--space-4); }
+  .btn {
+    font: 500 var(--font-size-14)/1 var(--font-ui);
+    height: var(--size-control-height);
+    padding: 0 var(--space-20);
+    border-radius: var(--radius-input);
+    border: 1px solid transparent; cursor: pointer;
+  }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus-ring); }
+  .btn.primary { background: var(--bg-action-primary-default); color: var(--text-on-action); }
+  .btn.primary:hover { background: var(--bg-action-primary-hover); }
+  .btn.primary:active { background: var(--bg-action-primary-pressed); }
+  .btn.secondary { background: var(--bg-action-secondary-default); color: var(--text-primary); border-color: var(--border-input); }
+  .btn.secondary:hover { background: var(--bg-action-secondary-hover); }
+  .btn.danger { background: var(--bg-action-danger-default); color: var(--text-on-action); }
+  .btn.danger:hover { background: var(--bg-action-danger-hover); }
+  .btn:disabled { background: var(--bg-action-disabled); color: var(--text-disabled); cursor: not-allowed; }
+  a { color: var(--text-link); }
+  a:hover { color: var(--text-link-hover); }
+  .card {
+    background: var(--bg-surface-raised);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: var(--space-24);
+    max-width: 420px;
+  }
+  .toast { display: flex; gap: var(--space-12); align-items: baseline; border-radius: var(--radius-md); padding: var(--space-12) var(--space-16); margin-top: var(--space-12); max-width: 420px; }
+  .toast b { font-size: var(--font-size-14); }
+  .toast span { font-size: var(--font-size-14); color: var(--text-primary); }
+  .toast.success { background: var(--bg-feedback-success); } .toast.success b { color: var(--text-feedback-success); }
+  .toast.warning { background: var(--bg-feedback-warning); } .toast.warning b { color: var(--text-feedback-warning); }
+  .toast.danger { background: var(--bg-feedback-danger); } .toast.danger b { color: var(--text-feedback-danger); }
+  .range { display: flex; margin-top: var(--space-12); }
+  .day { width: 36px; height: 36px; display: grid; place-items: center; font-size: var(--font-size-14); }
+  .day.in { background: var(--bg-selection-subtle); }
+  .day.cap { background: var(--bg-action-primary-default); color: var(--text-on-action); border-radius: var(--radius-full); }
+  .day.cap-start { background: linear-gradient(to right, transparent 50%, var(--bg-selection-subtle) 50%); }
+  .day.cap-end { background: linear-gradient(to right, var(--bg-selection-subtle) 50%, transparent 50%); }
+  .day.cap-start b, .day.cap-end b { width: 36px; height: 36px; display: grid; place-items: center; background: var(--bg-action-primary-default); color: var(--text-on-action); border-radius: var(--radius-full); font-weight: 500; }
+</style>
+</head>
+<body>
+  <h1>CLAY</h1>
+  <p class="sub">One token source, four themes, zero hardcoded colors on this page. Every value below is a CSS custom property compiled from Figma variables.</p>
+
+  <div class="switcher" role="group" aria-label="Theme">
+    <button class="chip" data-t="" aria-pressed="true">Light</button>
+    <button class="chip" data-t="dark" aria-pressed="false">Dark</button>
+    <button class="chip" data-t="clay" aria-pressed="false">Clay</button>
+    <button class="chip" data-t="clay-dark" aria-pressed="false">Clay dark</button>
+  </div>
+
+  <section>
+    <h2>Primary ramp (theme-aware semantic tokens)</h2>
+    <div class="row">
+      <div class="sw"><i style="background:var(--bg-action-primary-default)"></i><span>primary/default</span></div>
+      <div class="sw"><i style="background:var(--bg-action-primary-hover)"></i><span>primary/hover</span></div>
+      <div class="sw"><i style="background:var(--bg-action-primary-pressed)"></i><span>primary/pressed</span></div>
+      <div class="sw"><i style="background:var(--bg-selection-subtle)"></i><span>selection/subtle</span></div>
+      <div class="sw"><i style="background:var(--bg-surface-raised)"></i><span>surface/raised</span></div>
+      <div class="sw"><i style="background:var(--border-focus)"></i><span>border/focus</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Buttons</h2>
+    <div class="row">
+      <button class="btn primary">Save changes</button>
+      <button class="btn secondary">Cancel</button>
+      <button class="btn danger">Delete</button>
+      <button class="btn primary" disabled>Disabled</button>
+      <a href="#">A text link</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Feedback</h2>
+    <div class="toast success"><b>Success</b><span>Your message here</span></div>
+    <div class="toast warning"><b>Warning</b><span>Your message here</span></div>
+    <div class="toast danger"><b>Error</b><span>Your message here</span></div>
+  </section>
+
+  <section>
+    <h2>Date range band</h2>
+    <div class="card">
+      <div class="range">
+        <div class="day">11</div>
+        <div class="day cap-start"><b>12</b></div>
+        <div class="day in">13</div>
+        <div class="day in">14</div>
+        <div class="day in">15</div>
+        <div class="day cap-end"><b>16</b></div>
+        <div class="day">17</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.querySelectorAll('.chip').forEach(btn => btn.addEventListener('click', () => {
+      const t = btn.dataset.t;
+      if (t) document.documentElement.setAttribute('data-theme', t);
+      else document.documentElement.removeAttribute('data-theme');
+      document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    }));
+  </script>
+</body>
+</html>
